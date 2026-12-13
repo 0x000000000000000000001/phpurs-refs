@@ -29,6 +29,16 @@ main = do
   curr3 <- Ref.read ref
   assertEqual { actual: curr3, expected: 2 }
 
+  -- modify returns the new state
+  curr4 <- Ref.modify (\s -> s * 10) ref
+  assertEqual { actual: curr4, expected: 20 }
+
+  -- modify' returns an arbitrary derived value while updating state
+  prev <- Ref.modify' (\s -> { state: s + 5, value: s }) ref
+  assertEqual { actual: prev, expected: 20 }
+  curr5 <- Ref.read ref
+  assertEqual { actual: curr5, expected: 25 }
+
   selfRef
 
 newtype RefBox = RefBox { ref :: Ref.Ref RefBox, value :: Int }

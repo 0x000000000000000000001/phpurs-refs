@@ -1,39 +1,31 @@
 <?php
+declare(strict_types=1);
 
-$_new = function ($val) {
-    return function () use ($val) {
-        return (object) ['value' => $val];
-    };
-};
-$newWithSelf = function ($f) {
-    return function () use ($f) {
-        $ref = (object) ['value' => null];
-        $ref->value = $f($ref);
-        return $ref;
-    };
-};
-$read = function ($ref) {
-    return function () use ($ref) {
-        return $ref->value;
-    };
-};
-$modifyImpl = function ($f, $ref) {
-    return function () use ($f, $ref) {
-        $t = $f($ref->value);
-        $ref->value = $t->state;
-        return $t->value;
-    };
-};
-$write = function ($val, $ref) {
-    return function () use ($val, $ref) {
-        $ref->value = $val;
-        return null;
-    };
-};
+function _new(mixed $val): object
+{
+    return (object) ['value' => $val];
+}
 
-$exports['_new'] = $_new;
-$exports['newWithSelf'] = $newWithSelf;
-$exports['read'] = $read;
-$exports['modifyImpl'] = $modifyImpl;
-$exports['write'] = $write;
-return $exports;
+function newWithSelf(callable $f): object
+{
+    $ref = (object) ['value' => null];
+    $ref->value = $f($ref);
+    return $ref;
+}
+
+function read(object $ref): mixed
+{
+    return $ref->value;
+}
+
+function modifyImpl(callable $f, object $ref): mixed
+{
+    $t = $f($ref->value);
+    $ref->value = $t->state;
+    return $t->value;
+}
+
+function write(mixed $val, object $ref): void
+{
+    $ref->value = $val;
+}
